@@ -68,14 +68,93 @@ This is the classic signature of over-fitting:
 The model has effectively zero training error but fails to capture the
 true structure of the problem, so it does not generalise.
 
+% ---------------------------------------------------------------
+\section{Question 2}
+% ---------------------------------------------------------------
 
+\subsection*{Problem Statement}
+Suppose during the construction of a decision tree we wish to specify a constant regional
+prediction function $h^w$ on the region $R_w$, based on the training data in $R_w$,
+say $\{(\mathbf{x}_1, y_1), \ldots, (\mathbf{x}_k, y_k)\}$.
+Show that $h^w(\mathbf{x}) := k^{-1}\sum_{i=1}^{k} y_i$ minimises the squared-error loss.
 
+\subsection*{Proof}
 
+Since $h^w$ is a \emph{constant} predictor, its value on $R_w$ is some scalar $c \in \mathbb{R}$.
+The squared-error loss over the $k$ training points in $R_w$ is
+\begin{equation}
+    L(c) = \sum_{i=1}^{k} \bigl(y_i - c\bigr)^2.
+    \label{eq:q2loss}
+\end{equation}
 
+$L(c)$ is a strictly convex, differentiable function of $c$, so it has a unique global minimum
+found by setting its derivative to zero:
+\[
+    \frac{dL}{dc} = -2\sum_{i=1}^{k}(y_i - c) = 0
+    \;\implies\;
+    \sum_{i=1}^{k} y_i \;=\; kc
+    \;\implies\;
+    c^* = \frac{1}{k}\sum_{i=1}^{k} y_i \;=\; k^{-1}\sum_{i=1}^{k} y_i.
+\]
 
+The second derivative $\dfrac{d^2L}{dc^2} = 2k > 0$ confirms this critical point is a
+\textbf{minimum}.
 
+Therefore the constant prediction that minimises the squared-error loss on $R_w$ is
+\[
+    \boxed{h^w(\mathbf{x}) \;:=\; k^{-1}\sum_{i=1}^{k} y_i,}
+\]
+which is simply the \emph{sample mean} of the response values in the region.
 
+% ---------------------------------------------------------------
+\section{Question 3}
+% ---------------------------------------------------------------
 
+\subsection*{Problem Statement}
+Suppose $\tau$ is a training set with $n$ elements and $\tau^*$, also of size $n$, is obtained
+from $\tau$ by bootstrapping (resampling with replacement).
+Show that for large $n$, $\tau^*$ does not contain a fraction of about $e^{-1} \approx 0.37$
+of the points from $\tau$.
 
+\subsection*{Proof}
+
+Fix any particular observation $(\mathbf{x}_i, y_i) \in \tau$.
+In each of the $n$ i.i.d.\ draws that form $\tau^*$, the probability that this observation
+is \emph{not} selected is
+\[
+    \Pr\!\bigl[(\mathbf{x}_i, y_i) \text{ not chosen in one draw}\bigr]
+    = 1 - \frac{1}{n}.
+\]
+
+Since the $n$ draws are independent, the probability that $(\mathbf{x}_i, y_i)$ is
+\emph{absent from $\tau^*$ entirely} is
+\[
+    p_n \;=\; \left(1 - \frac{1}{n}\right)^{\!n}.
+\]
+
+Using the standard limit $\lim_{n\to\infty}\!\left(1 - \frac{1}{n}\right)^n = e^{-1}$, we have
+\begin{equation}
+    p_n \;\longrightarrow\; e^{-1} \approx 0.368 \quad \text{as } n \to \infty.
+    \label{eq:q3limit}
+\end{equation}
+
+Now define indicator variables $Z_i = \mathbf{1}\!\left[(\mathbf{x}_i, y_i)\notin\tau^*\right]$
+for $i = 1,\ldots,n$.
+Each $Z_i$ is identically distributed with $\mathbb{E}[Z_i] = p_n$.
+The fraction of $\tau$ absent from $\tau^*$ is
+\[
+    F_n \;=\; \frac{1}{n}\sum_{i=1}^{n} Z_i.
+\]
+
+By the \textbf{Law of Large Numbers}, $F_n \xrightarrow{\,p\,} \mathbb{E}[Z_1] = p_n$ as
+$n\to\infty$, and combined with~\eqref{eq:q3limit}:
+\[
+    F_n \;\xrightarrow{\,p\,}\; e^{-1} \approx 0.368.
+\]
+
+Therefore, for large $n$, a bootstrap sample $\tau^*$ is expected to leave out
+approximately $\mathbf{e^{-1} \approx 37\%}$ of the original training points.
+These omitted observations are known as the \emph{out-of-bag} (OOB) sample and are
+routinely used for model evaluation without the need for a separate validation set.
 
 \end{document}
