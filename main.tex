@@ -13,13 +13,12 @@
 \begin{document}
 
 \maketitle
-\tableofcontents
-\newpage
+% \tableofcontents
+% \newpage
 
 % ---------------------------------------------------------------
-\section{Question 1 [5 Marks]}
-% ---------------------------------------------------------------
-
+\section{Question 1}
+% -------------------------------------------------------------
 \subsection*{Problem Statement}
 Show that for any training set (with unique $\mathbf{x}_i$ values),
 $\tau = \{(\mathbf{x}_i, y_i),\, i = 1, \ldots, n\}$,
@@ -42,7 +41,7 @@ $(\mathbf{x}_j, y_j)$ exactly one indicator fires:
     = y_j \cdot 1 = y_j.
 \]
 
-Therefore the squared-error training loss satisfies:
+Therefore the average squared-error training loss satisfies:
 \[
     L(\hat{f},\, \tau)
     = \frac{1}{n}\sum_{j=1}^{n}\bigl(y_j - \hat{f}(\mathbf{x}_j)\bigr)^2
@@ -53,20 +52,6 @@ Therefore the squared-error training loss satisfies:
 This holds for \emph{any} training set with unique $\mathbf{x}_i$ values,
 since the model exactly interpolates every training point by construction.
 
-\begin{remark}[Lagrange interpolation]
-For scalar inputs $x_i \in \mathbb{R}$, an equivalent construction
-is the degree-$(n-1)$ Lagrange polynomial
-\[
-    p(x) = \sum_{i=1}^{n} y_i
-           \prod_{\substack{j=1\\j\neq i}}^{n}
-           \frac{x - x_j}{x_i - x_j},
-\]
-which satisfies $p(x_i) = y_i$ for all $i$,
-and hence also achieves zero training loss.
-The uniqueness of the $x_i$ values guarantees the denominators
-$x_i - x_j \neq 0$ for $i \neq j$.
-\end{remark}
-
 \subsection*{Does the Model Over-fit or Under-fit?}
 
 The model \textbf{over-fits}.
@@ -76,14 +61,21 @@ Although $L(\hat{f}, \tau) = 0$, the model achieves this by
 underlying relationship between $\mathbf{x}$ and $y$.
 For any unseen test point
 $\mathbf{x}^{*} \notin \{\mathbf{x}_1,\ldots,\mathbf{x}_n\}$,
-the indicator model~\eqref{eq:indicator} returns $0$ (or is undefined),
-while the Lagrange polynomial oscillates wildly between training points
-(Runge's phenomenon). In both cases the generalisation (test) error
-is in general very large.
+the indicator model~\eqref{eq:indicator} returns $0$ (or is undefined). The generalisation (test) error is in general very large.
 
 This is the classic signature of over-fitting:
 \textbf{low bias on the training set but high variance on unseen data}.
 The model has effectively zero training error but fails to capture the
 true structure of the problem, so it does not generalise.
+
+
+
+
+
+
+
+
+
+
 
 \end{document}
