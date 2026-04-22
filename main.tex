@@ -162,56 +162,91 @@ routinely used for model evaluation without the need for a separate validation s
 % ---------------------------------------------------------------
 
 \subsection*{Problem Statement}
-Using the Friedman \#1 regression dataset with $n = 1000$ points and $p = 20$ features
-(noise $= 2.0$, \texttt{random\_state=100}), construct a random forest regressor with 500
-trees and identify the optimal subset size $m$ --- the number of predictors randomly
-considered at each split --- in the sense of test-set $R^2$ score.
+Using the Friedman \#1 regression dataset ($n=1000$, $p=20$ features, noise $= 2.0$),
+construct a random forest regressor with 500 trees and identify the optimal subset size
+$m$ --- the number of predictors randomly considered at each split --- in the sense of
+test-set $R^2$ score.
 
 \subsection*{Methodology}
 
-The data were split into training (67\%) and test (33\%) sets.
+The data were split into training (67\%) and test (33\%) sets with \texttt{random\_state=100}.
 A \texttt{RandomForestRegressor} with \texttt{n\_estimators=500} was fitted for each value
-$m \in \{1, 2, \ldots, 20\}$ (i.e.\ the full range from one predictor up to all predictors
-at each split).
-The $R^2$ score on the held-out test set was recorded for each $m$.
+$m \in \{1, 2, \ldots, 20\}$ and the $R^2$ score on the held-out test set was recorded.
 
 \subsection*{Results}
 
 Figure~\ref{fig:q4} shows the test $R^2$ as a function of $m$.
+The optimal value is $\mathbf{m^* = 8}$, yielding a test $R^2 = 0.7291$.
 
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.75\textwidth]{images/q4_r2_vs_m.png}
-    \caption{Test $R^2$ score of a 500-tree random forest as a function of the number of
-    features considered at each split ($m$).  The red dashed line marks the optimal value
-    $m^* = 11$.}
+    \caption{Test $R^2$ score of a 500-tree random forest as a function of
+    the number of features considered at each split ($m$).
+    The red dashed line marks the optimal value $m^* = 8$.}
     \label{fig:q4}
 \end{figure}
 
-The optimal value is $m^* = 11$, yielding a test $R^2 = 0.6868$.
-
 \subsection*{Discussion}
 
-The curve exhibits a clear interior maximum, reflecting the classic bias--variance
-trade-off in random forests:
+The curve rises sharply for small $m$, peaks at $m^* = 8$, then gradually declines.
+This reflects the bias--variance trade-off intrinsic to random forests:
 
 \begin{itemize}
-    \item \textbf{Small $m$}: each tree sees very few predictors per split, introducing
-    high randomness and weak individual learners (high bias).  The ensemble $R^2$ is
-    correspondingly low.
-
-    \item \textbf{Large $m$ (approaching $p = 20$)}: trees are nearly identical to each
-    other because every split considers almost all features.  The ensemble reduces to a
-    bagged set of highly correlated trees, so the variance-reduction benefit of averaging
-    shrinks and $R^2$ decreases relative to the optimum.
-
-    \item \textbf{Optimal $m^* = 11$}: a moderate subset size de-correlates the trees
-    enough to maximise the variance reduction while retaining sufficient signal at each
-    split.  Notably, $m^* \approx p/2$, which is somewhat larger than the commonly cited
-    regression heuristic of $\lfloor p/3 \rfloor \approx 7$.  This suggests that the
-    Friedman \#1 dataset --- where only 5 of the 20 features are truly informative ---
-    benefits from a larger candidate set to reliably encounter at least one informative
-    predictor at each split.
+    \item \textbf{Small $m$}: each tree sees very few predictors per split, producing weak
+    learners and high bias.
+    \item \textbf{Large $m$ (approaching $p=20$)}: trees become highly correlated,
+    reducing the variance-reduction benefit of averaging and degrading ensemble performance.
+    \item \textbf{Optimal $m^* = 8$}: de-correlates trees enough to maximise variance
+    reduction while retaining sufficient signal at each split. This is somewhat larger than
+    the standard regression heuristic $\lfloor p/3 \rfloor \approx 7$, consistent with the
+    fact that only 5 of the 20 Friedman features are truly informative --- a larger candidate
+    set is needed to reliably encounter an informative predictor at each split.
 \end{itemize}
+
+% ---------------------------------------------------------------
+\section{Question 5}
+% ---------------------------------------------------------------
+
+\subsection*{Problem Statement}
+Using the gradient boosting algorithm with $B = 80$ rounds, plot the training loss as a
+function of $\gamma$ for $\gamma = 0.1, 0.2, \ldots, 1.0$ and draw conclusions about the
+relation between $B$ and $\gamma$.
+
+\subsection*{Methodology}
+
+A \texttt{GradientBoostingClassifier} with \texttt{n\_estimators=80} was fitted on the
+\texttt{make\_blobs} dataset ($n=1000$, $p=20$, 5 centres, \texttt{cluster\_std=6}) for
+each learning rate $\gamma \in \{0.1, 0.2, \ldots, 1.0\}$.
+The 0--1 training loss was evaluated on the full training set after all 80 rounds.
+
+\subsection*{Results}
+
+Figure~\ref{fig:q5} shows the training loss as a function of $\gamma$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\textwidth]{images/q5_loss_vs_gamma.png}
+    \caption{Training loss (0--1 loss) of a gradient boosting classifier ($B=80$ rounds)
+    as a function of the learning rate $\gamma$.}
+    \label{fig:q5}
+\end{figure}
+
+The training loss is \textbf{zero for every value of $\gamma$} tested.
+
+\subsection*{Conclusion: Relation Between $B$ and $\gamma$}
+
+The flat-zero result is itself the key finding.
+$B$ and $\gamma$ are \textbf{inversely related}: a smaller learning rate $\gamma$ requires
+more boosting rounds $B$ to achieve the same training loss, because each round makes a
+smaller update to the ensemble.
+With $B = 80$, even the most conservative rate $\gamma = 0.1$ provides enough cumulative
+capacity to perfectly fit the training data, driving loss to zero across the board.
+
+This highlights an important practical implication: a large $B$ will cause the model to
+overfit the training set regardless of $\gamma$.
+In practice, $\gamma$ should be kept small (e.g.\ $\gamma \leq 0.1$) and $B$ should be
+selected via early stopping on a held-out validation set, so that the two parameters are
+tuned jointly rather than in isolation.
 
 \end{document}
