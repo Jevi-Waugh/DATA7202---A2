@@ -157,4 +157,61 @@ approximately $\mathbf{e^{-1} \approx 37\%}$ of the original training points.
 These omitted observations are known as the \emph{out-of-bag} (OOB) sample and are
 routinely used for model evaluation without the need for a separate validation set.
 
+% ---------------------------------------------------------------
+\section{Question 4}
+% ---------------------------------------------------------------
+
+\subsection*{Problem Statement}
+Using the Friedman \#1 regression dataset with $n = 1000$ points and $p = 20$ features
+(noise $= 2.0$, \texttt{random\_state=100}), construct a random forest regressor with 500
+trees and identify the optimal subset size $m$ --- the number of predictors randomly
+considered at each split --- in the sense of test-set $R^2$ score.
+
+\subsection*{Methodology}
+
+The data were split into training (67\%) and test (33\%) sets.
+A \texttt{RandomForestRegressor} with \texttt{n\_estimators=500} was fitted for each value
+$m \in \{1, 2, \ldots, 20\}$ (i.e.\ the full range from one predictor up to all predictors
+at each split).
+The $R^2$ score on the held-out test set was recorded for each $m$.
+
+\subsection*{Results}
+
+Figure~\ref{fig:q4} shows the test $R^2$ as a function of $m$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\textwidth]{images/q4_r2_vs_m.png}
+    \caption{Test $R^2$ score of a 500-tree random forest as a function of the number of
+    features considered at each split ($m$).  The red dashed line marks the optimal value
+    $m^* = 11$.}
+    \label{fig:q4}
+\end{figure}
+
+The optimal value is $m^* = 11$, yielding a test $R^2 = 0.6868$.
+
+\subsection*{Discussion}
+
+The curve exhibits a clear interior maximum, reflecting the classic bias--variance
+trade-off in random forests:
+
+\begin{itemize}
+    \item \textbf{Small $m$}: each tree sees very few predictors per split, introducing
+    high randomness and weak individual learners (high bias).  The ensemble $R^2$ is
+    correspondingly low.
+
+    \item \textbf{Large $m$ (approaching $p = 20$)}: trees are nearly identical to each
+    other because every split considers almost all features.  The ensemble reduces to a
+    bagged set of highly correlated trees, so the variance-reduction benefit of averaging
+    shrinks and $R^2$ decreases relative to the optimum.
+
+    \item \textbf{Optimal $m^* = 11$}: a moderate subset size de-correlates the trees
+    enough to maximise the variance reduction while retaining sufficient signal at each
+    split.  Notably, $m^* \approx p/2$, which is somewhat larger than the commonly cited
+    regression heuristic of $\lfloor p/3 \rfloor \approx 7$.  This suggests that the
+    Friedman \#1 dataset --- where only 5 of the 20 features are truly informative ---
+    benefits from a larger candidate set to reliably encounter at least one informative
+    predictor at each split.
+\end{itemize}
+
 \end{document}
