@@ -249,4 +249,246 @@ In practice, $\gamma$ should be kept small (e.g.\ $\gamma \leq 0.1$) and $B$ sho
 selected via early stopping on a held-out validation set, so that the two parameters are
 tuned jointly rather than in isolation.
 
+% ---------------------------------------------------------------
+\section{Question 6}
+% ---------------------------------------------------------------
+
+\subsection*{Problem Statement}
+Using the Hitters dataset, predict a hitter's salary via (a) Principal Component Regression
+(PCR) with 10-fold cross-validation to select the optimal number of components, and (b) the
+Lasso with 10-fold cross-validation over $\lambda \in \{10, 20, \ldots, 1000\}$.
+
+\subsection*{Data Preparation}
+
+The Hitters dataset contains 322 observations; 59 rows with missing \texttt{Salary} values
+were removed, leaving $n = 263$ observations.
+The three categorical variables (\texttt{League}, \texttt{Division}, \texttt{NewLeague})
+were binary-encoded (drop-first), yielding $p = 19$ predictors.
+All predictors were standardised (zero mean, unit variance) prior to both PCR and Lasso
+fitting to ensure comparability across variables.
+
+\subsection*{(a) Principal Component Regression}
+
+A pipeline of StandardScaler $\to$ PCA($M$) $\to$ OLS was fitted for each
+$M \in \{1, 2, \ldots, 19\}$ using 10-fold CV with \texttt{random\_state=42}.
+Figure~\ref{fig:q6a} plots the CV mean squared error (MSE) as a function of $M$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\textwidth]{images/q6a_pcr_mse.png}
+    \caption{10-fold CV MSE for PCR as a function of the number of principal components $M$.
+    The red dashed line marks the optimal $M^* = 18$.}
+    \label{fig:q6a}
+\end{figure}
+
+The optimal number of components is $\mathbf{M^* = 18}$, with a CV MSE of
+$\mathbf{113{,}011.47}$.
+
+Using 18 out of 19 possible components means PCR retains nearly all of the variance in the
+predictor space and provides only marginal dimensionality reduction over OLS.
+This result indicates that the majority of the principal components carry predictive
+information about salary --- no single direction of variation in the predictors can be
+safely discarded.
+The high-dimensional structure of the Hitters data (many correlated batting statistics)
+means that even the smaller principal components contain relevant salary signal.
+
+\subsection*{(b) Lasso Regression}
+
+A pipeline of StandardScaler $\to$ Lasso($\lambda$) was fitted for each
+$\lambda \in \{10, 20, \ldots, 1000\}$ using the same 10-fold CV split.
+Figure~\ref{fig:q6b} plots the CV MSE as a function of $\lambda$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\textwidth]{images/q6b_lasso_mse.png}
+    \caption{10-fold CV MSE for Lasso as a function of the regularisation parameter $\lambda$.
+    The red dashed line marks the optimal $\lambda^* = 20$.}
+    \label{fig:q6b}
+\end{figure}
+
+The optimal regularisation parameter is $\boldsymbol{\lambda^* = 20}$, with a CV MSE of
+$\mathbf{118{,}664.07}$.
+
+The very small optimal $\lambda$ (the second-lowest value tested) indicates that the Lasso
+applies only mild shrinkage to the coefficients --- aggressive penalisation quickly degrades
+predictive performance as $\lambda$ increases.
+This is consistent with the PCR result: the salary response requires many predictors to
+be modelled well, so strong regularisation that forces coefficients to zero is harmful.
+The Lasso CV MSE (118,664) is moderately higher than the PCR CV MSE (113,011), suggesting
+that PCR better captures the salary signal in this dataset than coefficient shrinkage alone.
+
+% ---------------------------------------------------------------
+\section{Question 7}
+% ---------------------------------------------------------------
+
+\subsection*{Problem Statement}
+Using the ships dataset ($n = 34$ observations), fit a Poisson regression model with
+predictors \texttt{type}, \texttt{construction}, \texttt{operation}, and \texttt{months},
+report coefficients and 95\% CIs, then use 1000 bootstrap samples to construct alternative
+standard errors and CIs, and compare the two.
+
+\subsection*{(a) Poisson Regression Model}
+
+A Poisson GLM with log link was fitted using \texttt{statsmodels.api}.
+Table~\ref{tab:q7a} reports the estimated coefficients, standard errors, and 95\% CIs.
+
+\begin{table}[h]
+\centering
+\caption{Poisson regression coefficients with model-based 95\% confidence intervals.}
+\label{tab:q7a}
+\begin{tabular}{lrrrr}
+\hline
+\textbf{Parameter} & \textbf{Coef.} & \textbf{Std.\ Err.} & \textbf{95\% CI lower} & \textbf{95\% CI upper} \\
+\hline
+Intercept    & $-0.3052$ & $0.3745$ & $-1.0394$ & $0.4289$ \\
+type         & $-0.2033$ & $0.0539$ & $-0.3089$ & $-0.0976$ \\
+construction & $\phantom{-}0.3959$ & $0.0672$ & $\phantom{-}0.2642$ & $0.5276$ \\
+operation    & $\phantom{-}0.8541$ & $0.1486$ & $\phantom{-}0.5629$ & $1.1453$ \\
+months       & $\phantom{-}8.44\times10^{-5}$ & $5.11\times10^{-6}$ & $7.44\times10^{-5}$ & $9.44\times10^{-5}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+All four predictors are statistically significant ($p < 0.001$) except the intercept
+($p = 0.415$).
+The negative coefficient for \texttt{type} ($-0.203$) indicates that higher-coded ship
+types are associated with fewer damage incidents on the log scale.
+\texttt{construction} ($+0.396$) and \texttt{operation} ($+0.854$) both increase the
+expected incident rate --- ships built or operated in later periods accumulate more damage.
+The \texttt{months} coefficient ($8.44 \times 10^{-5}$) shows that each additional month
+of service slightly but significantly increases the incident rate.
+
+\subsection*{(b) Bootstrap Standard Errors and Confidence Intervals}
+
+Using 1000 bootstrap resamples (sampling with replacement from the 34 observations),
+the standard error and normal 95\% CI for each coefficient were computed.
+Table~\ref{tab:q7b} compares the model-based and bootstrap CIs side by side.
+
+\begin{table}[h]
+\centering
+\caption{Comparison of model-based and bootstrap 95\% confidence intervals.}
+\label{tab:q7b}
+\begin{tabular}{lrrrr}
+\hline
+ & \multicolumn{2}{c}{\textbf{Model-based CI}} & \multicolumn{2}{c}{\textbf{Bootstrap CI}} \\
+\textbf{Parameter} & \textbf{2.5\%} & \textbf{97.5\%} & \textbf{2.5\%} & \textbf{97.5\%} \\
+\hline
+Intercept    & $-1.039$ & $\phantom{-}0.429$ & $-2.283$ & $\phantom{-}1.143$ \\
+type         & $-0.309$ & $-0.098$            & $-0.467$ & $\phantom{-}0.125$ \\
+construction & $\phantom{-}0.264$ & $0.528$   & $\phantom{-}0.076$ & $0.838$ \\
+operation    & $\phantom{-}0.563$ & $1.145$   & $-0.259$ & $1.753$ \\
+months       & $7.44\times10^{-5}$ & $9.44\times10^{-5}$ & $4.0\times10^{-5}$ & $1.7\times10^{-4}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{The bootstrap CIs are consistently wider than the model-based CIs for every
+parameter.}
+Notably, the bootstrap CIs for \texttt{type} and \texttt{operation} now include zero,
+whereas the model-based CIs did not --- these two predictors lose statistical significance
+under the bootstrap.
+
+This discrepancy arises because the Poisson model assumes $\mathrm{Var}(Y) = \mathrm{E}(Y)$,
+but the data exhibit substantial overdispersion (deviance $= 193.38$ on 29 degrees of
+freedom, far exceeding the expected value of 29).
+The model therefore underestimates the true variability in the data, producing
+artificially narrow CIs.
+The bootstrap makes no distributional assumption and empirically captures the full
+uncertainty, yielding more honest --- and wider --- intervals.
+
+% ---------------------------------------------------------------
+\section{Question 8}
+% ---------------------------------------------------------------
+
+\subsection*{Problem Statement}
+Using the softdrink dataset ($n = 25$ observations), fit a multiple regression of delivery
+\texttt{Time} on \texttt{Cases} and \texttt{Distance}, report the fitted model and
+diagnostics, examine residual plots, and identify the most influential observation via
+Cook's distance.
+
+\subsection*{(a) Multiple Regression}
+
+The fitted OLS model is:
+\[
+    \widehat{\texttt{Time}} = 2.3412 + 1.6159\,\texttt{Cases} + 0.0144\,\texttt{Distance}
+\]
+
+Table~\ref{tab:q8a} summarises the coefficient estimates, standard errors, and $p$-values.
+
+\begin{table}[h]
+\centering
+\caption{OLS regression results for delivery time.}
+\label{tab:q8a}
+\begin{tabular}{lrrrr}
+\hline
+\textbf{Predictor} & \textbf{Coef.} & \textbf{Std.\ Err.} & \textbf{$t$-stat} & \textbf{$p$-value} \\
+\hline
+Intercept & $2.3412$ & $1.097$ & $2.135$ & $0.044$ \\
+Cases     & $1.6159$ & $0.171$ & $9.464$ & $<0.001$ \\
+Distance  & $0.0144$ & $0.004$ & $3.981$ & $0.001$ \\
+\hline
+\end{tabular}
+\end{table}
+
+The model achieves $R^2 = 0.960$ (adjusted $R^2 = 0.956$), indicating that Cases and
+Distance together explain 96\% of the variation in delivery time.
+The overall $F$-statistic is $261.2$ ($p = 4.69 \times 10^{-16}$), confirming the model
+is highly significant.
+The estimated residual standard deviation is $\hat{\sigma} = 3.26$ minutes.
+Both predictors are significant: each additional case adds approximately 1.62 minutes
+to delivery time, and each additional foot of distance adds 0.014 minutes.
+
+\subsection*{(b) Residual Diagnostics}
+
+Figure~\ref{fig:q8b} shows the residuals vs.\ fitted values, normal Q--Q plot, and
+histogram of residuals.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{images/q8b_residuals.png}
+    \caption{Residual diagnostic plots: residuals vs.\ fitted values (left),
+    normal Q--Q plot (centre), and histogram of residuals (right).}
+    \label{fig:q8b}
+\end{figure}
+
+\textbf{Residuals vs.\ Fitted:} The residuals are broadly scattered around zero with no
+obvious systematic pattern for most observations. However, one point stands out with a
+large positive residual at a high fitted value, suggesting a potential outlier.
+
+\textbf{Normal Q--Q plot:} The residuals follow the theoretical normal line closely in the
+central region, with one point deviating substantially in the upper tail, consistent with
+an outlier. The Omnibus test ($p = 0.810$) and Jarque--Bera test ($p = 0.995$) both
+confirm that the residuals do not significantly depart from normality overall.
+
+\textbf{Histogram:} The residual distribution is approximately symmetric and bell-shaped,
+again with one outlying observation creating a long right tail.
+
+Overall the regression assumptions appear reasonably satisfied, with the exception of one
+influential outlier which is investigated below.
+
+\subsection*{(c) Cook's Distance}
+
+Figure~\ref{fig:q8c} displays Cook's distance for each observation, with the common
+threshold $4/n = 4/25 = 0.16$ shown as a reference line.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/q8c_cooks.png}
+    \caption{Cook's distance plot for the softdrink regression.
+    Observation 9 is by far the most influential point.}
+    \label{fig:q8c}
+\end{figure}
+
+\textbf{Observation 9} is the most influential point with Cook's distance $D_9 = 3.4193$,
+far exceeding both the threshold of $0.16$ and the next most influential point.
+\textbf{Observation 22} is the second most influential with $D_{22} = 0.4510$, which is
+above the threshold but substantially smaller than observation 9.
+
+A Cook's distance of 3.42 for observation 9 indicates that removing it would shift the
+regression coefficient estimates considerably. This observation likely has an unusually
+large delivery time relative to its number of cases and distance, exerting a strong
+leverage effect on the fitted model. In practice, this observation should be investigated
+further to determine whether it represents a data entry error, a genuinely unusual delivery
+scenario, or a violation of the model assumptions.
+
 \end{document}
