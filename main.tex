@@ -4,6 +4,26 @@
 \usepackage{geometry}
 \geometry{margin=2.5cm}
 \usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{orange},
+    commentstyle=\color{gray}\itshape,
+    numberstyle=\tiny\color{gray},
+    numbers=left,
+    stepnumber=1,
+    numbersep=8pt,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    frame=single,
+    tabsize=4,
+    captionpos=b,
+}
 
 \title{DATA7202 --- Statistical Methods for Data Science\\[0.4em]
        \large Assignment 2}
@@ -490,5 +510,22 @@ large delivery time relative to its number of cases and distance, exerting a str
 leverage effect on the fitted model. In practice, this observation should be investigated
 further to determine whether it represents a data entry error, a genuinely unusual delivery
 scenario, or a violation of the model assumptions.
+
+% ---------------------------------------------------------------
+\appendix
+\section{Python Code}
+% ---------------------------------------------------------------
+
+\lstinputlisting[caption={Full analysis code (analysis.py)}, label={lst:code}]{analysis.py}
+
+% ---------------------------------------------------------------
+\begin{thebibliography}{9}
+
+\bibitem{islp}
+James, G., Witten, D., Hastie, T., Tibshirani, R., \& Taylor, J. (2023).
+\textit{An Introduction to Statistical Learning with Applications in Python}.
+Springer.
+
+\end{thebibliography}
 
 \end{document}
