@@ -138,7 +138,7 @@ Using the standard limit $\lim_{n\to\infty}\!\left(1 - \frac{1}{n}\right)^n = e^
     \label{eq:q3limit}
 \end{equation}
 
-Now define indicator variables $Z_i = \mathbf{1}\!\left[(\mathbf{x}_i, y_i)\notin\tau^*\right]$
+Now we will define indicator variables $Z_i = \mathbf{1}\!\left[(\mathbf{x}_i, y_i)\notin\tau^*\right]$
 for $i = 1,\ldots,n$.
 Each $Z_i$ is identically distributed with $\mathbb{E}[Z_i] = p_n$.
 The fraction of $\tau$ absent from $\tau^*$ is
@@ -152,7 +152,7 @@ $n\to\infty$, and combined with~\eqref{eq:q3limit}:
     F_n \;\xrightarrow{\,p\,}\; e^{-1} \approx 0.368.
 \]
 
-Therefore, for large $n$, a bootstrap sample $\tau^*$ is expected to leave out
+Therefore, for large $n$, a bootstrap sample $\tau^*$ will be expected to leave out
 approximately $\mathbf{e^{-1} \approx 37\%}$ of the original training points.
 These omitted observations are known as the \emph{out-of-bag} (OOB) sample and are
 routinely used for model evaluation without the need for a separate validation set.
@@ -164,7 +164,7 @@ routinely used for model evaluation without the need for a separate validation s
 \subsection*{Problem Statement}
 Using the Friedman \#1 regression dataset ($n=1000$, $p=20$ features, noise $= 2.0$),
 construct a random forest regressor with 500 trees and identify the optimal subset size
-$m$ --- the number of predictors randomly considered at each split --- in the sense of
+$m$ which is the number of predictors randomly considered at each split - in the sense of
 test-set $R^2$ score.
 
 \subsection*{Methodology}
@@ -187,7 +187,7 @@ The optimal value is $\mathbf{m^* = 8}$, yielding a test $R^2 = 0.7291$.
     \label{fig:q4}
 \end{figure}
 
-\subsection*{Discussion}
+\subsection*{Analysis}
 
 The curve rises sharply for small $m$, peaks at $m^* = 8$, then gradually declines.
 This reflects the bias--variance trade-off intrinsic to random forests:
@@ -310,7 +310,7 @@ The optimal regularisation parameter is $\boldsymbol{\lambda^* = 20}$, with a CV
 $\mathbf{118{,}664.07}$.
 
 The very small optimal $\lambda$ (the second-lowest value tested) indicates that the Lasso
-applies only mild shrinkage to the coefficients --- aggressive penalisation quickly degrades
+applies only mild shrinkage to the coefficients and aggressive penalisation quickly degrades
 predictive performance as $\lambda$ increases.
 This is consistent with the PCR result: the salary response requires many predictors to
 be modelled well, so strong regularisation that forces coefficients to zero is harmful.
@@ -354,7 +354,7 @@ All four predictors are statistically significant ($p < 0.001$) except the inter
 The negative coefficient for \texttt{type} ($-0.203$) indicates that higher-coded ship
 types are associated with fewer damage incidents on the log scale.
 \texttt{construction} ($+0.396$) and \texttt{operation} ($+0.854$) both increase the
-expected incident rate --- ships built or operated in later periods accumulate more damage.
+expected incident rate and ships built or operated in later periods accumulate more damage.
 The \texttt{months} coefficient ($8.44 \times 10^{-5}$) shows that each additional month
 of service slightly but significantly increases the incident rate.
 
@@ -385,7 +385,7 @@ months       & $7.44\times10^{-5}$ & $9.44\times10^{-5}$ & $4.0\times10^{-5}$ & 
 \textbf{The bootstrap CIs are consistently wider than the model-based CIs for every
 parameter.}
 Notably, the bootstrap CIs for \texttt{type} and \texttt{operation} now include zero,
-whereas the model-based CIs did not --- these two predictors lose statistical significance
+whereas the model-based CIs did not. These two predictors lose statistical significance
 under the bootstrap.
 
 This discrepancy arises because the Poisson model assumes $\mathrm{Var}(Y) = \mathrm{E}(Y)$,
@@ -394,7 +394,7 @@ freedom, far exceeding the expected value of 29).
 The model therefore underestimates the true variability in the data, producing
 artificially narrow CIs.
 The bootstrap makes no distributional assumption and empirically captures the full
-uncertainty, yielding more honest --- and wider --- intervals.
+uncertainty, yielding more honest and wider intervals.
 
 % ---------------------------------------------------------------
 \section{Question 8}
