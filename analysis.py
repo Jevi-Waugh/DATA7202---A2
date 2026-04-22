@@ -1,6 +1,6 @@
 
-# DATA7202 Assignment 2 — Analysis Code
-# Question 4 — Random Forest: Optimal m via R2 Score
+# DATA7202 Assignment 2 -- Analysis Code
+# Question 4 -- Random Forest: Optimal m via R2 Score
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -41,7 +41,7 @@ plt.tight_layout()
 plt.savefig('images/q4_r2_vs_m.png', dpi=150)
 plt.show()
 
-# Question 5 — Gradient Boosting: Training Loss vs. Learning Rate gamma
+# Question 5 -- Gradient Boosting: Training Loss vs. Learning Rate gamma
 from sklearn.datasets import make_blobs
 from sklearn.metrics import zero_one_loss
 from sklearn.ensemble import GradientBoostingClassifier
@@ -72,7 +72,7 @@ plt.savefig('images/q5_loss_vs_gamma.png', dpi=150)
 plt.show()
 
 
-# Question 6 — PCR and Lasso on Hitters Data
+# Question 6 -- PCR and Lasso on Hitters Data
 import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LinearRegression, Lasso
@@ -149,7 +149,7 @@ plt.savefig('images/q6b_lasso_mse.png', dpi=150)
 plt.show()
 
 
-# Question 7 — Poisson Regression on Ships Data
+# Question 7 -- Poisson Regression on Ships Data
 import statsmodels.api as sm
 
 df_ships = pd.read_csv('dataset/ships.csv')
@@ -194,7 +194,7 @@ for name, se, lo, hi in zip(param_names, boot_se, boot_lower, boot_upper):
     print(f"{name:<15} {se:>10.5f} {lo:>12.5f} {hi:>12.5f}")
 
 
-# Question 8 — Multiple Regression on Softdrink Data
+# Question 8 -- Multiple Regression on Softdrink Data
 from scipy import stats
 from statsmodels.stats.outliers_influence import OLSInfluence
 
